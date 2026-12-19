@@ -18,7 +18,7 @@ Open http://localhost:9995. MongoDB must be running on `mongodb://127.0.0.1:2701
 
 - `SECRET_KEY` – session secret (set a long random value outside development)
 - `MONGO_URL`  – default `mongodb://127.0.0.1:27017`
-- `DB_NAME`    – default `wanderlust`
+- `DB_NAME`    – default `wanderlust_flask`
 
 ## JSON API
 
