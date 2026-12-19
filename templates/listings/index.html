@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mt-3">All Listings</h3>
+<input id="search" class="form-control mb-3" placeholder="Search title, location, country...">
+
+<div id="grid" class="row row-cols-lg-4 row-cols-md-3 row-cols-sm-2 row-cols-1 g-3">
+  {% for l in listings %}
+  <div class="col" data-id="{{ l.id }}">
+    <a href="/listings/{{ l.id }}" class="text-decoration-none text-dark">
+      <div class="card h-100">
+        <img src="{{ l.image }}" class="card-img-top" alt="{{ l.title }}" style="height:20rem;object-fit:cover;">
+        <div class="card-body">
+          <b class="card-text">{{ l.title }}<br>&#8377; {{ "{:,.0f}".format(l.price) }} / night</b>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const grid = document.getElementById("grid");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const cardHTML = l => `
+    <div class="col" data-id="${esc(l.id)}">
+      <a href="/listings/${esc(l.id)}" class="text-decoration-none text-dark">
+        <div class="card h-100">
+          <img src="${esc(l.image)}" class="card-img-top" alt="${esc(l.title)}" style="height:20rem;object-fit:cover;">
+          <div class="card-body"><b class="card-text">${esc(l.title)}<br>&#8377; ${Number(l.price).toLocaleString("en-IN")} / night</b></div>
+        </div>
+      </a>
+    </div>`;
+
+  // real time updates from other users
+  socket.on("listing_created", l => grid.insertAdjacentHTML("afterbegin", cardHTML(l)));
+  socket.on("listing_deleted", d => grid.querySelector(`[data-id="${d.id}"]`)?.remove());
+  socket.on("listing_updated", l => {
+    const old = grid.querySelector(`[data-id="${l.id}"]`);
+    if (old) old.outerHTML = cardHTML(l);
+  });
+
+  // live search through the JSON API
+  let timer;
+  document.getElementById("search").addEventListener("input", e => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const res = await fetch("/api/listings?q=" + encodeURIComponent(e.target.value));
+      grid.innerHTML = (await res.json()).map(cardHTML).join("");
+    }, 250);
+  });
+</script>
+{% endblock %}

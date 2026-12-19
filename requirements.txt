@@ -1,0 +1,4 @@
+Flask>=3.0
+Flask-SocketIO>=5.3
+pymongo>=4.6
+requests>=2.31

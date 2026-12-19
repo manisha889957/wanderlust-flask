@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero text-center">
+  <div class="hero-content">
+    <h1 class="display-4 fw-bold">Find your next stay</h1>
+    <p class="lead">Cabins, villas, beach houses and more, all around the world.</p>
+    <a href="/listings" class="btn btn-brown btn-lg">Explore listings</a>
+    <a href="/listings/new" class="btn btn-outline-light btn-lg">Add your place</a>
+  </div>
+</section>
+
+<h3 class="mt-5 mb-3">Featured stays</h3>
+<div class="row row-cols-lg-4 row-cols-md-2 row-cols-1 g-3">
+  {% for l in featured %}
+  <div class="col">
+    <a href="/listings/{{ l.id }}" class="text-decoration-none text-dark">
+      <div class="card h-100">
+        <img src="{{ l.image }}" class="card-img-top" alt="{{ l.title }}" style="height:15rem;object-fit:cover;">
+        <div class="card-body">
+          <b class="card-text">{{ l.title }}<br>&#8377; {{ "{:,.0f}".format(l.price) }} / night</b>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+<div class="text-center mb-4">
+  <a href="/listings" class="btn btn-brown">View all listings</a>
+</div>
+
+<section class="row text-center my-5 g-4">
+  <div class="col-md-4">
+    <i class="fa-solid fa-earth-asia feature-icon"></i>
+    <h5 class="mt-2">Stays everywhere</h5>
+    <p>From mountain cabins to beachfront villas.</p>
+  </div>
+  <div class="col-md-4">
+    <i class="fa-solid fa-tag feature-icon"></i>
+    <h5 class="mt-2">Clear pricing</h5>
+    <p>See the price per night upfront.</p>
+  </div>
+  <div class="col-md-4">
+    <i class="fa-solid fa-house feature-icon"></i>
+    <h5 class="mt-2">Host your own</h5>
+    <p>List your place in under a minute.</p>
+  </div>
+</section>
+{% endblock %}

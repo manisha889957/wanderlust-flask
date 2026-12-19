@@ -1,0 +1,70 @@
+:root {
+    --navy: #1E2938;
+    --white: #FFFFFF;
+    --beige: #D7D1C5;
+    --ivory: #F6F4EF;
+    --btn-blue: #33465C;
+}
+
+body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: var(--ivory);
+    color: var(--navy);
+}
+
+/* navbar */
+.navbar { height: 5rem; background-color: var(--navy) !important; }
+.navbar-brand, .nav-link { color: var(--white) !important; font-size: 1.1rem; }
+.nav-link:hover, .navbar-brand:hover { color: var(--beige) !important; }
+.fa-compass { color: var(--white); font-size: 1.8rem; }
+
+/* footer */
+.f-info {
+    background-color: var(--navy);
+    color: var(--beige);
+    text-align: center;
+    min-height: 8rem;
+    padding: 1.5rem 1rem;
+}
+.f-info h5 { color: var(--white); }
+.f-info a { color: var(--beige); text-decoration: none; }
+.f-info a:hover { text-decoration: underline; }
+
+/* buttons */
+.btn-dark, .btn-brown {
+    background-color: var(--btn-blue);
+    border-color: var(--btn-blue);
+    color: var(--white);
+}
+.btn-dark:hover, .btn-brown:hover {
+    background-color: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+}
+
+/* cards */
+.card { border: none !important; background-color: transparent; color: var(--navy); margin-bottom: 1rem; }
+.card-img-top { border-radius: 1rem !important; width: 100% !important; object-fit: cover !important; }
+.card-body { padding: 0.5rem 0 0 0 !important; }
+.card-text { font-weight: 600; }
+
+/* home */
+.hero {
+    min-height: 26rem;
+    margin-top: 1rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    background:
+        linear-gradient(rgba(30, 41, 56, 0.65), rgba(30, 41, 56, 0.65)),
+        url("https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=1600&q=60")
+        center / cover no-repeat;
+}
+.hero-content { padding: 1rem; }
+.hero .btn-outline-light:hover { background-color: var(--beige); border-color: var(--beige); color: var(--navy); }
+.feature-icon { font-size: 2.2rem; color: var(--btn-blue); }
+
+/* live toast area */
+#toast-area { z-index: 2000; max-width: 22rem; }

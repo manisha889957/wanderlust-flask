@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mt-3">
+  <div class="col-md-8 offset-md-2">
+    <h3>{{ listing.title }}</h3>
+    <div class="card">
+      <img src="{{ listing.image }}" class="card-img-top" alt="{{ listing.title }}" style="max-height:24rem;object-fit:cover;">
+      <div class="card-body">
+        <p class="card-text">{{ listing.description }}</p>
+        <p class="card-text">&#8377; {{ "{:,.0f}".format(listing.price) }} / night</p>
+        <p class="card-text">{{ listing.location }}, {{ listing.country }}</p>
+      </div>
+    </div>
+
+    {% if owns %}
+    <div class="d-flex gap-2 mt-3">
+      <a href="/listings/{{ listing.id }}/edit" class="btn btn-dark">Edit</a>
+      <form method="POST" action="/listings/{{ listing.id }}/delete" onsubmit="return confirm('Delete this listing?');">
+        <button class="btn btn-outline-danger">Delete</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <hr>
+    <h5>Live info for this place</h5>
+    <div id="live" class="row g-3 mb-3">
+      <div class="col-md-6"><div class="p-3 bg-white rounded-3 h-100" id="weather-box">Loading weather...</div></div>
+      <div class="col-md-6"><div class="p-3 bg-white rounded-3 h-100" id="currency-box">Loading prices...</div></div>
+    </div>
+    <div id="map" class="rounded-3 mb-4" style="height:18rem;display:none;"></div>
+
+    <hr>
+    <h5>Book this stay</h5>
+    {% if current_user %}
+    <form method="POST" action="/listings/{{ listing.id }}/book" class="row g-2 mb-4">
+      <div class="col-md-4">
+        <label class="form-label">Check-in</label>
+        <input type="date" name="check_in" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Check-out</label>
+        <input type="date" name="check_out" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Guests</label>
+        <input type="number" name="guests" value="1" min="1" class="form-control" required>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-dark w-100">Book</button>
+      </div>
+    </form>
+    {% else %}
+    <p><a href="/login">Log in</a> or <a href="/signup">sign up</a> to book this stay.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let map, marker;
+
+  async function loadInfo() {
+    const wb = document.getElementById("weather-box");
+    const cb = document.getElementById("currency-box");
+    try {
+      const res = await fetch("/api/listings/{{ listing.id }}/info");
+      const d = await res.json();
+
+      if (d.weather) {
+        const w = d.weather;
+        wb.innerHTML = `<b>Weather in ${esc(d.geo.name)}</b><br>
+          <span class="fs-3">${Math.round(w.temp)}&deg;C</span> ${esc(w.summary)}<br>
+          <small>Feels ${Math.round(w.feels)}&deg; &middot; Wind ${w.wind} km/h &middot; Humidity ${w.humidity}%</small>
+          <hr class="my-2">` + w.forecast.slice(1).map(f =>
+          `<div class="d-flex justify-content-between"><span>${esc(f.date)}</span><span>${Math.round(f.min)}&deg; / ${Math.round(f.max)}&deg; ${esc(f.summary)}</span></div>`).join("");
+      } else {
+        wb.textContent = "Weather not available for this location.";
+      }
+
+      if (d.currency) {
+        const p = d.currency.prices;
+        cb.innerHTML = `<b>Price per night in other currencies</b><br>` +
+          Object.entries(p).map(([c, v]) =>
+            `<div class="d-flex justify-content-between"><span>${c}</span><span>${Number(v).toLocaleString()}</span></div>`).join("") +
+          `<small class="text-muted">Rates from ${esc(d.currency.date)}</small>`;
+      } else {
+        cb.textContent = "Exchange rates not available right now.";
+      }
+
+      if (d.geo) {
+        const el = document.getElementById("map");
+        el.style.display = "block";
+        if (!map) {
+          map = L.map("map").setView([d.geo.lat, d.geo.lon], 10);
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {attribution: "&copy; OpenStreetMap contributors", maxZoom: 18}).addTo(map);
+          marker = L.marker([d.geo.lat, d.geo.lon]).addTo(map).bindPopup(esc(d.place));
+        }
+      }
+    } catch (e) {
+      wb.textContent = "Could not load live info.";
+      cb.textContent = "";
+    }
+  }
+  loadInfo();
+  setInterval(loadInfo, 10 * 60 * 1000);   // refresh every 10 minutes
+</script>
+{% endblock %}
